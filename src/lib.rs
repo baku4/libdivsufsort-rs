@@ -298,13 +298,16 @@ pub fn sa_search64(
 /// Even with multiple counts, only one index is output.  
 pub fn sa_simplesearch(input_string: &[u8], suffix_array: &[i32], character: i32) -> Option<(i32, i32)> {
     let string_length = input_string.len() as i32;
+    if suffix_array.iter().any(|&p| p < 0) {
+        return None;
+    }
     let mut idx: i32 = 0;
     let count = unsafe {
         divsufsort::sa_simplesearch(
             input_string.as_ptr(),
             string_length,
             suffix_array.as_ptr(),
-            string_length,
+            suffix_array.len() as i32,
             character,
             &mut idx,
         )
@@ -319,13 +322,16 @@ pub fn sa_simplesearch(input_string: &[u8], suffix_array: &[i32], character: i32
 /// 64-bit version of [sa_simplesearch]
 pub fn sa_simplesearch64(input_string: &[u8], suffix_array: &[i64], character: i32) -> Option<(i64, i64)> {
     let string_length = input_string.len() as i64;
+    if suffix_array.iter().any(|&p| p < 0) {
+        return None;
+    }
     let mut idx: i64 = 0;
     let count = unsafe {
         divsufsort64::sa_simplesearch64(
             input_string.as_ptr(),
             string_length,
             suffix_array.as_ptr(),
-            string_length,
+            suffix_array.len() as i64,
             character,
             &mut idx,
         )
